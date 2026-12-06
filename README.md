@@ -6,7 +6,7 @@ The project is integrating the open-source and free technology onto the InAndOn 
 
 1. Analysis and Documentation
 
-A quick phrases, documenting the current system, running a detailed analysis on the current workflow and system. TO determine what should keep or not.
+A quick phrases, documenting the current system, running a detailed analysis on the current workflow and system. To determine what should keep or not.
 
 2. Tool Testing and Plan 
 
@@ -14,7 +14,84 @@ Finding the right tools, code language, deploy plan. It is the step before real 
 
 3. Deployment
 
-Deploy the planned upgrades onto the real system, it might encounter errors and stuck during this phrases. It need a trial and errors on the real deployment step, which is important that documenting the errors for the next upgrades. It requires to work on the real data as the testing as well.  
+Deploy the planned upgrades onto the real system, it might encounter errors and stuck during this phrases. It need a trial and errors on the real deployment step, which is important that documenting the errors for the next upgrades. It requires to work on the real data as the testing as well. 
 
 ## Analysis the Current System
 
+Starting with the current tools, service, and workflow. It is the description on the current setup, then it could identify the parts and things could be improved. 
+
+### Current Customer Order Process
+
+Below, it is ordering process it takes when the customer placed an order. The colored label is showing the user's steps need to take for handling one order. And the different colored means different application like Wix, Google Drive and Shipbae (Shipment Company). It is all done by hands and manually inserting the order details like address, item, customer details. There were numbers of error and typo in the past. 
+
+```mermaid 
+flowchart TD;
+  classDef wixBlue fill:#0C6EFC,stroke:#000000,stroke-width:2px,color:#FFFFFF
+  classDef gooEx fill:#0F9D58,stroke:#000000,stroke-width:2px,color:#FFFFFF
+  classDef shipbae fill:#0F172A,stroke#000000,stroke-width:2px,color:#FFFFFF
+  classDef cnEx fill:#086635,stroke:#000000,stroke-width:2px,color:#FFFFFF
+  classDef trackCom fill:#FFCC00,stroke:#D40511,stroke-width:2px,color:#D40511,font-weight:bold
+
+
+  start([Customer Places an Order]);
+  start-->Wix[/Get Order Details from Wix Website\]:::wixBlue;
+  Wix-->UpdEx[/Update the InAndOn USA Excel\]:::gooEx
+  UpdEx-->CheckGEx[/Check on Google Drive for Stock Leve\]:::gooEx;
+  CheckGEx-->dShip{Decide Shipping Origin and Check Stock};
+  dShip-->USW[US Local Warehouse];
+  dShip-->CNF[China Factory];
+  USW-->proLabel[/Create Shipping Label/];
+  proLabel-->CrtShipLabel[/Create Shipping Label on Shipbae\]:::shipbae;
+  CrtShipLabel-->GAW[GA Warehouse Eastern Orders];
+  CrtShipLabel-->CAW[CA Warehouse Western Orders];
+  CNF-->CNOrder[/Order from InAndOn China/];
+  CNOrder-->MachineOrder[/Ordering Machine on Excel\]:::cnEx;
+  MachineOrder-->ImEx[/Import Excel File for Ordering/];
+  ImEx-->UploadEx[/Upload Shipment Excel Form to Ship Company\]:::cnEx;
+  UploadEx-->SeShipCom[Send to Shipping Company];
+  GAW & CAW & SeShipCom-->Shipment[Ship via UPS/DHL/FedEx];
+  Shipment-->TrackingNum[/Tracking the Shipment Status\]:::trackCom;
+  TrackingNum-->End([Cusotmer Shipment Pick Up]);
+```
+### Handle Subscription Requires
+
+This process is more straight forwarded, it is getting the subscription detail on a customer then requires activate from the provider. It means that is easier and possible to be replaced by automation system. It has the SN entering step as well, which is easier to have human errors.
+
+```mermaid
+flowchart TD;
+  classDef wixBlue fill:#0C6EFC,stroke:#000000,stroke-width:2px,color:#FFFFFF
+  classDef gooEx fill:#0F9D58,stroke:#000000,stroke-width:2px,color:#FFFFFF
+  classDef cnEx fill:#086635,stroke:#000000,stroke-width:2px,color:#FFFFFF
+
+  start([Customer Place Subscription Order]);
+  start-->Wix[/Get Subscription Details\]:::wixBlue;
+  Wix-->Payment[/Payment Tab/]:::wixBlue;
+  Wix-->Order[/Order Tab/]:::wixBlue;
+  Payment & Order-->UpdateEx[/Update the Sub Customer to Google Drive\]:::gooEx;
+  UpdateEx-->Submit[/Submit Sub to WeChat Group\]:::cnEx;
+  Submit-->confirm[Confirming the Sub is Granted];
+  confirm-->priceRecord[/Update the Price after Sub is Done\]:::gooEx;
+  priceRecord-->End([Subscription Completed]);
+  
+```
+
+### Express Song Request
+
+It is a service provide for the customer for requesting song that is not listed on the machine. Youka provides the service for generating from non-karaoke song to video that is having lyrics and removing vocal. Hence, customer could download the karaoke video from the cloud onto their own machine.
+
+```mermaid
+flowchart TD;
+  classDef wixBlue fill:#0C6EFC,stroke:#000000,stroke-width:2px,color:#FFFFFF
+  classDef youkaC fill:#7C3AED,stroke:#C4B5FD,stroke-width:2px,color:#FFFFFF,font-weight:bold
+  classDef gdrive fill:#1A73E8,stroke:#174EA6,stroke-width:2px,color:#FFFFFF,font-weight:bold
+
+
+  start([Customer Request Song]);
+  start-->Wix[/Getting Song Request from Order Tab\]:::wixBlue;  
+  Wix-->getLink[Getting the Song URL from the Manager Portal];
+  getLink-->youka[/Use the Link to Generate Karaoke Video on Youka/]:::youkaC;
+  youka-->karaLink[/Upload the Video to Google Cloud Storage\]:::gdrive;
+  karaLink-->sendCus([Send the Cloud Link that Store the processed Video to Customer]);
+```
+
+To sum up, these are the main day-to-day jobs, and I see the repeated process could be replaced by automation script and even AI-helper to manage. Unless the workload for a day is not high, the advantage I see is reducing the errors. It is the common mistakes could be caused by manual entering the details with the cross platforms, like the customer's addresses and SN numbers. Hence, to manage those processes could transform from entering data to checking the information in more detail. It increases the work efficiency and reduce the workload to focus on other areas. 
