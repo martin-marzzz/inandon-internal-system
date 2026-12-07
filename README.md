@@ -4,19 +4,19 @@ The project is integrating the open-source and free technology onto the InAndOn 
 
 ## Phrases
 
-1. Analysis and Documentation
+01. Analysis and Documentation
 
 A quick phrases, documenting the current system, running a detailed analysis on the current workflow and system. To determine what should keep or not.
 
-2. Tool Testing and Plan 
+02. Tool Testing and Plan 
 
 Finding the right tools, code language, deploy plan. It is the step before real implementation, it takes some tests to find the right tools that fit the actual system. Then, the implementation plan, some steps are prerequisite or depending on things. It must build from the foundation. Therefore, the plan of implementation is necessary. 
 
-3. Deployment
+03. Deployment
 
 Deploy the planned upgrades onto the real system, it might encounter errors and stuck during this phrases. It need a trial and errors on the real deployment step, which is important that documenting the errors for the next upgrades. It requires to work on the real data as the testing as well. 
 
-## Analysis the Current System
+## 01 Analysis the Current System
 
 Starting with the current tools, service, and workflow. It is the description on the current setup, then it could identify the parts and things could be improved. 
 
@@ -94,4 +94,56 @@ flowchart TD;
   karaLink-->sendCus([Send the Cloud Link that Store the processed Video to Customer]);
 ```
 
-To sum up, these are the main day-to-day jobs, and I see the repeated process could be replaced by automation script and even AI-helper to manage. Unless the workload for a day is not high, the advantage I see is reducing the errors. It is the common mistakes could be caused by manual entering the details with the cross platforms, like the customer's addresses and SN numbers. Hence, to manage those processes could transform from entering data to checking the information in more detail. It increases the work efficiency and reduce the workload to focus on other areas. 
+To sum up, these are the main day-to-day jobs, and I see the repeated process could be replaced by automation script and even AI-helper to manage. Unless the workload for a day is not high, the advantage I see is reducing the errors. It is the common mistakes could be caused by manual entering the details with the cross platforms, like the customer's addresses and SN numbers. Hence, to manage those processes could transform from entering data to checking the information in more detail. It increases the work efficiency and reduce the workload to focus on other areas.
+
+### List of Tools are Using
+
+- Wix Web Dashboard
+- Google Drive Excel (Order Record)
+- Google Drive Excel (Subscription Record)
+- Shopbae (Create Shipping Label)
+- WeChat Chat Group (Machine Factory)
+- WeChat Chat Group (China Shipping Company)
+- Youka (Generate Karaoke Songs)
+
+### Where to Improve 
+
+**Upgrade Purposes**
+- Handle Sales Requests On-time
+- Automation 
+- Reduce Human Errors
+
+**Main Management Dashboard**
+
+An overview of the whole system, it shows processes and sales all-in-one. It has the better view of the store, easier to keep track on the each product and delivery. 
+
+**Database Supabase**
+
+Keeping the record on the database, it provides service to store, organise and retrieve information reliably. It is capable to make connection with other tools like accessing the database from dashboard interface. And there is possible connection to AI tool for analysing the stock and run responses.
+
+**Wix Web API**
+
+The main source of information is from the Wix portal. To connect the API key can access the sales and customer detail for updating the own database. 
+
+## 02 Tool Testing and Plan
+
+### Tool Testing
+
+1. **Wix API key**
+- test reading on the store
+- test writing on the store
+- test functions (ex trigger on new order)
+- retrieve and tidy the output data from Wix key 
+
+2. **Database -> Supabase**
+- download Supabase server 
+- hosting database 
+- create table 
+- insert data -> from Wix retrieved data 
+
+3. **Dashboard Interface Design**
+- use React to build dashboard
+- test the connection from the database (local first)
+- JASON file reading
+
+### Plan
