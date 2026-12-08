@@ -158,6 +158,20 @@ API Key: it stores in separate text file, `export` in terminal for using in pyth
 
 To get: retrieving target columns, ex order number, customer names, item
 
-Result: the 
+Result: tested the api key connection is working to access the Orders
+
+***Testing on wix_api.py***
+
+[Reusable WIX api call python](./wix_api.py)
+
+Purpose: it the reusable function for other specific call on the data. It builds the connection from the local to the data destination.
+
+***Testing on Getting the New Order on WIX***
+
+[Getting the Newest Order Details](./get_new_order.py)
+
+Purpose: get the newest entered order in the form that able get he details. It is for the later use of the WIX trigger then run this code, then insert to the database. 
+
+Note(up to): try to get the descriptionLine -> the storage and additional accessories / database table creation ver 1 is save but need to add new column / add a new function for searching by order number (for testing) / Next? get Wix data to insert supabase
 
 ### Plan
