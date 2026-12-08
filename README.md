@@ -146,4 +146,18 @@ The main source of information is from the Wix portal. To connect the API key ca
 - test the connection from the database (local first)
 - JASON file reading
 
+***Testing on API Key***
+
+[Python code testing on the API Key connect to Order](./api_orders.py)
+
+Purpose: testing on the API Key as the WIX user to retrieve data by the API call. 
+
+Security Concern: each API Key would "just enough" permission to perform the work. Like "Order" API Key only can access the order data and tab.
+
+API Key: it stores in separate text file, `export` in terminal for using in python code. 
+
+To get: retrieving target columns, ex order number, customer names, item
+
+Result: the 
+
 ### Plan
