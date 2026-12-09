@@ -172,6 +172,6 @@ Purpose: it the reusable function for other specific call on the data. It builds
 
 Purpose: get the newest entered order in the form that able get he details. It is for the later use of the WIX trigger then run this code, then insert to the database. 
 
-Note(up to): try to get the descriptionLine -> the storage and additional accessories / database table creation ver 1 is save but need to add new column / add a new function for searching by order number (for testing) / Next? get Wix data to insert supabase
+Note(up to): try to get the descriptionLine -> the storage and additional accessories / database table creation ver 1 is save but need to add new column / add a new function for searching by order number (for testing) / Next? get Wix data to insert supabase / api create sql
 
 ### Plan
