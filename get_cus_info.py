@@ -7,7 +7,7 @@ The output is not formulated, but it is in string, dict and list.
 It is used for getting the data from Wix, then inserting to own database.
 """
 
-from wix_api import get_orders
+from wix_api import get_orders, call_tracking_number
 from datetime import datetime
 
 def call_new_order():
@@ -43,7 +43,7 @@ def extract_customer_info(order):
     Order ID, name, date of the order
     """
     order_id = order.get("number")
-    order_uid = order.get("id")
+    order_guid = order.get("id")
 
     order_date_raw = order.get("createdDate")
     order_date = order_date_raw.split("T")[0]
@@ -55,7 +55,7 @@ def extract_customer_info(order):
 
     return {
         "order_id": order_id,
-        "order_uid": order_uid,
+        "order_guid": order_guid,
         "order_date": order_date,
         "first_name": first_name,
         "last_name": last_name,
@@ -115,7 +115,34 @@ def extract_product(order):
 
     return products
 
+def extract_tacking_num(UID):
+    """
+    Getting the tracking number from the customer.
+    Since the TN is from other URL.
+    It used a separated api call for the TN.
+    The input for search is the order uid.
+    """
+    data = call_tracking_number(UID).json()
+    fulfillments = data.get("orderWithFulfillments", {}).get("fulfillments", [])
+
+    if not fulfillments:
+        return {
+            "tracking_number": None,
+            "provider": None
+        } 
+
+    fulfillment = fulfillments[0]
+    tracking = fulfillment.get("trackingInfo", {}).get("trackingNumber")
+    provider = fulfillment.get("trackingInfo", {}).get("shippingProvider")
+
+    return {
+        "tracking_number": tracking,
+        "provider": provider
+    }
+
+def main():
+    api_response = call_order_by_number(12233)
+    print()
+
 if __name__ == "__main__":
-    print(extract_customer_info(call_order_by_number(12266)))
-    print(extract_customer_address(call_order_by_number(12266)))
-    print(extract_product(call_order_by_number(12266)))
+   main() 
