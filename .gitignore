@@ -1,2 +1,6 @@
 venv/
 export.sh
+test_order.py
+test_insert_orders.py
+test_read_all.py
+test_supa_db.py
