@@ -1,8 +1,20 @@
+"""Wix eCommerce calls for orders and shipment tracking.
+
+Every call needs WIX_API_KEY and SITE_ID in the environment.
+"""
+
 import os
 import requests
 
 
 def _headers():
+    """Return the headers required on every Wix request.
+
+    Used by:
+    get_orders()
+    call_tracking_number()
+    load_wix_orders.fetch_wix_order()
+    """
     api_key = os.getenv("WIX_API_KEY")
     site_id = os.getenv("SITE_ID")
 
@@ -19,7 +31,13 @@ def _headers():
 
 
 def get_orders(payload=None):
-    """Search Wix orders. An empty search returns the newest accepted orders."""
+    """Search Wix orders. An empty search returns the newest accepted orders.
+
+    Used by:
+    get_cus_info.call_new_order()
+    get_cus_info.call_order_by_number()
+    """
+    # Wix eCommerce Orders Search. Returns one page of accepted orders.
     url = "https://www.wixapis.com/ecom/v1/orders/search"
 
     if payload is None:
@@ -32,12 +50,14 @@ def get_orders(payload=None):
 
 
 def call_tracking_number(order_guid):
-    """
-    Fulfillments for one order.
+    """Return the fulfillments for one order.
 
     order_guid is the Wix order id, not the order number.
-    A new order usually has an empty fulfillments list.
+
+    Used by:
+    get_cus_info.extract_shipments()
     """
+    # Wix eCommerce Fulfillments. Tracking for one order, looked up by its Wix id.
     url = f"https://www.wixapis.com/ecom/v1/fulfillments/orders/{order_guid}"
 
     response = requests.get(url, headers=_headers())
