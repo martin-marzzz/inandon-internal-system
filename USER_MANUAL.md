@@ -103,3 +103,21 @@ python3 load_wix_orders.py
 This reads every accepted order, asks Wix for tracking on each one, and inserts each order. The store is about 2284 orders, so this run is slow. An order already stored is skipped, so a run that stops in the middle can be started again.
 
 Orders that arrive after this load go through `save_new_order.py`.
+
+## 4. Delete the loaded orders
+
+Use this when `load_wix_orders.py` stored the wrong rows. It removes every order. The product rows are removed with them. The tables stay.
+
+Print the row counts:
+
+```bash
+python3 delete_orders.py
+```
+
+Remove the rows:
+
+```bash
+python3 delete_orders.py delete
+```
+
+A finished delete prints `orders left 0` and `order_items left 0`. Run `load_wix_orders.py` again after that.
