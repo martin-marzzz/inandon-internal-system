@@ -1,7 +1,7 @@
-"""Delete every order stored in Supabase.
+"""Drop the orders and order_items tables.
 
 Use this when load_wix_orders.py stored the wrong rows.
-order_items are removed with those orders. The tables stay.
+Create the tables again from create_inandon_table.sql before the next load.
 """
 
 import sys
@@ -24,7 +24,7 @@ def row_counts(conn):
 
 
 def delete_orders(remove):
-    """Print the stored row counts. Remove those rows when remove is true.
+    """Print the stored row counts. Drop both tables when remove is true.
 
     Used by:
     main()
@@ -35,19 +35,14 @@ def delete_orders(remove):
         print("order_items", items)
         if not remove:
             return
-        if orders == 0 and items == 0:
-            print("nothing to delete")
-            return
         with conn.cursor() as cursor:
-            cursor.execute("DELETE FROM orders")
+            cursor.execute("DROP TABLE IF EXISTS order_items, orders")
         conn.commit()
-        orders, items = row_counts(conn)
-        print("orders left", orders)
-        print("order_items left", items)
+        print("dropped order_items and orders")
 
 
 def main():
-    """Print the row counts. Delete them when the command is delete."""
+    """Print the row counts. Drop the tables when the command is delete."""
     if len(sys.argv) > 2 or (len(sys.argv) == 2 and sys.argv[1] != "delete"):
         raise SystemExit("Usage: python3 delete_orders.py delete")
     delete_orders(remove=len(sys.argv) == 2)

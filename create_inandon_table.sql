@@ -8,6 +8,7 @@ CREATE TABLE orders (
     customer_email TEXT,
     customer_phone TEXT,
     delivery_address TEXT NOT NULL,
+    billing_address TEXT,
     state_postcode TEXT,
     est_delivery_date DATE,
     act_delivery_date DATE,
@@ -17,6 +18,7 @@ CREATE TABLE orders (
     shipping_provider TEXT,
     tracking_number TEXT,
     sn_num TEXT,
+    comments TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 

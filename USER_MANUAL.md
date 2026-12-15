@@ -104,9 +104,9 @@ This reads every accepted order, asks Wix for tracking on each one, and inserts 
 
 Orders that arrive after this load go through `save_new_order.py`.
 
-## 4. Delete the loaded orders
+## 4. Drop the tables
 
-Use this when `load_wix_orders.py` stored the wrong rows. It removes every order. The product rows are removed with them. The tables stay.
+Use this when `load_wix_orders.py` stored the wrong rows. It drops `order_items` and `orders`.
 
 Print the row counts:
 
@@ -114,10 +114,10 @@ Print the row counts:
 python3 delete_orders.py
 ```
 
-Remove the rows:
+Drop the tables:
 
 ```bash
 python3 delete_orders.py delete
 ```
 
-A finished delete prints `orders left 0` and `order_items left 0`. Run `load_wix_orders.py` again after that.
+A finished drop prints `dropped order_items and orders`. Create the tables again from `create_inandon_table.sql` in the Supabase SQL Editor before the next load. A new table starts its `id` at 1.
