@@ -63,7 +63,6 @@ def get_newest_order():
     """Return one database-ready record for the newest accepted order.
 
     Used by:
-    load_wix_orders.load_wix_orders()
     save_new_order.save_new_order()
     main()
     """
