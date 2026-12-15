@@ -1,34 +1,34 @@
 # InAndOn Internal System Proposal
 
-The project is integrating the open-source and free technology onto the InAndOn sales system. It is trying the increase the efficiency and fault tolerant. Aim to spend the minimum cost to manage the system and increase sales. 
+This project brings open-source, free technology into the InAndOn sales system. The aim is higher efficiency and better fault tolerance, at the lowest cost of running the system, and with room to increase sales.
 
-## Phrases
+## Phases
 
 01. Analysis and Documentation
 
-A quick phrases, documenting the current system, running a detailed analysis on the current workflow and system. To determine what should keep or not.
+A short phase for documenting the current system and analyzing the current workflow, in order to decide what to keep.
 
-02. Tool Testing and Plan 
+02. Tool Testing and Plan
 
-Finding the right tools, code language, deploy plan. It is the step before real implementation, it takes some tests to find the right tools that fit the actual system. Then, the implementation plan, some steps are prerequisite or depending on things. It must build from the foundation. Therefore, the plan of implementation is necessary. 
+Find the right tools, programming language, and deployment plan. This step comes before real implementation. It takes some tests to find tools that fit the actual system. The implementation plan then sets the order of work. Some steps are prerequisites for others, and the system has to be built from the foundation, so a plan is necessary.
 
 03. Deployment
 
-Deploy the planned upgrades onto the real system, it might encounter errors and stuck during this phrases. It need a trial and errors on the real deployment step, which is important that documenting the errors for the next upgrades. It requires to work on the real data as the testing as well. 
+Deploy the planned upgrades onto the real system. This phase can run into errors and get stuck. Trial and error is part of a real deployment, and those errors should be documented for the next upgrade. Testing also has to use real data.
 
-## 01 Analysis the Current System
+## 01. Analysis of the Current System
 
-Starting with the current tools, service, and workflow. It is the description on the current setup, then it could identify the parts and things could be improved. 
+Start with the current tools, services, and workflow. Describe the current setup, then identify what can be improved.
 
 ### Current Customer Order Process
 
-Below, it is ordering process it takes when the customer placed an order. The colored label is showing the user's steps need to take for handling one order. And the different colored means different application like Wix, Google Drive and Shipbae (Shipment Company). It is all done by hands and manually inserting the order details like address, item, customer details. There were numbers of error and typo in the past. 
+Below is the process that runs after a customer places an order. The colored labels are the steps a person takes to handle one order. Each color is a different application: Wix, Google Drive, or Shipbae (the shipment company). The work is done by hand. Order details such as the address, item, and customer information are typed in manually. There have been a number of errors and typos.
 
 ```mermaid 
 flowchart TD;
   classDef wixBlue fill:#0C6EFC,stroke:#000000,stroke-width:2px,color:#FFFFFF
   classDef gooEx fill:#0F9D58,stroke:#000000,stroke-width:2px,color:#FFFFFF
-  classDef shipbae fill:#0F172A,stroke#000000,stroke-width:2px,color:#FFFFFF
+  classDef shipbae fill:#0F172A,stroke:#000000,stroke-width:2px,color:#FFFFFF
   classDef cnEx fill:#086635,stroke:#000000,stroke-width:2px,color:#FFFFFF
   classDef trackCom fill:#FFCC00,stroke:#D40511,stroke-width:2px,color:#D40511,font-weight:bold
 
@@ -36,7 +36,7 @@ flowchart TD;
   start([Customer Places an Order]);
   start-->Wix[/Get Order Details from Wix Website\]:::wixBlue;
   Wix-->UpdEx[/Update the InAndOn USA Excel\]:::gooEx
-  UpdEx-->CheckGEx[/Check on Google Drive for Stock Leve\]:::gooEx;
+  UpdEx-->CheckGEx[/Check on Google Drive for Stock Level\]:::gooEx;
   CheckGEx-->dShip{Decide Shipping Origin and Check Stock};
   dShip-->USW[US Local Warehouse];
   dShip-->CNF[China Factory];
@@ -51,11 +51,11 @@ flowchart TD;
   UploadEx-->SeShipCom[Send to Shipping Company];
   GAW & CAW & SeShipCom-->Shipment[Ship via UPS/DHL/FedEx];
   Shipment-->TrackingNum[/Tracking the Shipment Status\]:::trackCom;
-  TrackingNum-->End([Cusotmer Shipment Pick Up]);
+  TrackingNum-->End([Customer Shipment Pick Up]);
 ```
-### Handle Subscription Requires
+### Subscription Requests
 
-This process is more straight forwarded, it is getting the subscription detail on a customer then requires activate from the provider. It means that is easier and possible to be replaced by automation system. It has the SN entering step as well, which is easier to have human errors.
+This process is more straightforward. It takes a customer's subscription details and asks the provider to activate the subscription. That makes it a better candidate for an automated system. It also includes an SN entry step, which is an easy place for human error.
 
 ```mermaid
 flowchart TD;
@@ -63,7 +63,7 @@ flowchart TD;
   classDef gooEx fill:#0F9D58,stroke:#000000,stroke-width:2px,color:#FFFFFF
   classDef cnEx fill:#086635,stroke:#000000,stroke-width:2px,color:#FFFFFF
 
-  start([Customer Place Subscription Order]);
+  start([Customer Places a Subscription Order]);
   start-->Wix[/Get Subscription Details\]:::wixBlue;
   Wix-->Payment[/Payment Tab/]:::wixBlue;
   Wix-->Order[/Order Tab/]:::wixBlue;
@@ -77,7 +77,7 @@ flowchart TD;
 
 ### Express Song Request
 
-It is a service provide for the customer for requesting song that is not listed on the machine. Youka provides the service for generating from non-karaoke song to video that is having lyrics and removing vocal. Hence, customer could download the karaoke video from the cloud onto their own machine.
+This service lets a customer request a song that is not listed on the machine. Youka turns a non-karaoke song into a video with lyrics and the vocal removed. The customer can then download the karaoke video from the cloud onto their own machine.
 
 ```mermaid
 flowchart TD;
@@ -94,84 +94,127 @@ flowchart TD;
   karaLink-->sendCus([Send the Cloud Link that Store the processed Video to Customer]);
 ```
 
-To sum up, these are the main day-to-day jobs, and I see the repeated process could be replaced by automation script and even AI-helper to manage. Unless the workload for a day is not high, the advantage I see is reducing the errors. It is the common mistakes could be caused by manual entering the details with the cross platforms, like the customer's addresses and SN numbers. Hence, to manage those processes could transform from entering data to checking the information in more detail. It increases the work efficiency and reduce the workload to focus on other areas.
+To sum up, these are the main day-to-day jobs. The repeated steps can be replaced by automation scripts, and even by an AI helper. Even when the daily workload is not high, the gain is fewer errors. Manual entry across platforms often mistakes customer addresses and SN numbers. Managing these processes can shift from typing data to checking it in more detail. That raises efficiency and frees time for other work.
 
-### List of Tools are Using
+### Tools in Use
 
 - Wix Web Dashboard
 - Google Drive Excel (Order Record)
 - Google Drive Excel (Subscription Record)
-- Shopbae (Create Shipping Label)
+- Shipbae (Create Shipping Label)
 - WeChat Chat Group (Machine Factory)
 - WeChat Chat Group (China Shipping Company)
 - Youka (Generate Karaoke Songs)
 
-### Where to Improve 
+### Where to Improve
 
-**Upgrade Purposes**
-- Handle Sales Requests On-time
-- Automation 
-- Reduce Human Errors
+**Upgrade purposes**
+- Handle sales requests on time
+- Automation
+- Reduce human errors
 
-**Main Management Dashboard**
+**Main management dashboard**
 
-An overview of the whole system, it shows processes and sales all-in-one. It has the better view of the store, easier to keep track on the each product and delivery. 
+An overview of the whole system that shows processes and sales in one place. It gives a clearer view of the store and makes it easier to track each product and delivery.
 
-**Database Supabase**
+**Database: Supabase**
 
-Keeping the record on the database, it provides service to store, organise and retrieve information reliably. It is capable to make connection with other tools like accessing the database from dashboard interface. And there is possible connection to AI tool for analysing the stock and run responses.
+Records live in the database, which stores, organizes, and retrieves information reliably. Other tools can connect to it, including a dashboard. An AI tool can also connect to it to analyze stock and produce responses.
 
 **Wix Web API**
 
-The main source of information is from the Wix portal. To connect the API key can access the sales and customer detail for updating the own database. 
+The main source of information is the Wix portal. An API key can read sales and customer details and update our own database.
 
-## 02 Tool Testing and Plan
+## 02. Tool Testing and Plan
 
 ### Tool Testing
 
 1. **Wix API key**
-- test reading on the store
-- test writing on the store
-- test functions (ex trigger on new order)
-- retrieve and tidy the output data from Wix key 
+- Read one page of orders
+- Read every order in the store
+- Turn one raw order into the stored columns: names, address, state and postcode, and one row per product
+- Keep product options, such as storage and accessories, from `descriptionLines`
+- Look up one order by its order number
+- Read tracking for one order
+- Writing back to the store is still open
+- A Wix trigger that starts the new-order script is still open
 
-2. **Database -> Supabase**
-- download Supabase server 
-- hosting database 
-- create table 
-- insert data -> from Wix retrieved data 
+2. **Database: Supabase**
+- Connect from the terminal with the session-pooler URI
+- Create `orders` and `order_items`
+- Insert one real Wix order and read that row back
+- Run the same order again and confirm the stored row is left in place
+- Store a missing first name, last name, or delivery address as `no name` or `no address`
+- Load every existing Wix order once. This run has not been done yet
+- Save the newest order when a new order is reported
 
-3. **Dashboard Interface Design**
-- use React to build dashboard
-- test the connection from the database (local first)
-- JASON file reading
+3. **Dashboard interface design**
+- Use React to build the dashboard
+- Test the connection to the database (local first)
+- Read JSON files
 
-***Testing on API Key***
+***Testing the API key***
 
-[Python code testing on the API Key connect to Order](./api_orders.py)
+[Wix order search](./wix_api.py)
 
-Purpose: testing on the API Key as the WIX user to retrieve data by the API call. 
+The first standalone test file, `api_orders.py`, was removed. The order read now lives in `wix_api.py`.
 
-Security Concern: each API Key would "just enough" permission to perform the work. Like "Order" API Key only can access the order data and tab.
+Purpose: test the API key as the Wix user and retrieve orders with an API call.
 
-API Key: it stores in separate text file, `export` in terminal for using in python code. 
+What it gets: order number, customer names, address, and line items.
 
-To get: retrieving target columns, ex order number, customer names, item
+Result: the key works and can access Orders. A full read returned 23 pages and 2284 orders, from order 12284 down to 10001.
 
-Result: tested the api key connection is working to access the Orders
+Security concern: each API key should have only the permission it needs. For example, an Orders API key can access only order data.
 
-***Testing on wix_api.py***
+API key: `WIX_API_KEY` and `SITE_ID` are stored outside the repo and loaded with `export` in the terminal before the Python code runs.
 
-[Reusable WIX api call python](./wix_api.py)
+***Testing wix_api.py***
 
-Purpose: it the reusable function for other specific call on the data. It builds the connection from the local to the data destination.
+[Reusable Wix API calls](./wix_api.py)
 
-***Testing on Getting the New Order on WIX***
+Purpose: shared calls for an order search and for shipment tracking. Other files import these instead of building a new request.
 
-[Getting the Newest Order Details](./get_new_order.py)
+Tracking is looked up by the Wix id, not the order number. A new order has none. Many fulfilled orders also come back empty, because the label is made in Shipbae.
 
-Purpose: get the newest entered order in the form that able get he details. It is for the later use of the WIX trigger then run this code, then insert to the database. 
+***Shaping one order***
 
-Note(up to): try to get the descriptionLine -> the storage and additional accessories / database table creation ver 1 is save but need to add new column / add a new function for searching by order number (for testing) / Next? get Wix data to insert supabase / api create sql
+[Turn one Wix order into the stored record](./get_cus_info.py)
+
+`get_new_order.py` was removed. Shaping the order now lives in `get_cus_info.py`.
+
+Purpose: build the names, delivery address, `state_postcode`, and one product row per item. `descriptionLines` become the options object, such as storage and accessories. Missing values stay empty here. Delivery dates, `ship_from`, and `sn_num` stay empty for a later update.
+
+***Lookup by order number***
+
+[Print one order by its number](./get_by_order_num.py)
+
+Purpose: fetch one order by the number passed on the command line and print the same record that is stored. Run it as `python3 get_by_order_num.py 12284`.
+
+***Creating the tables***
+
+[orders and order_items](./create_inandon_table.sql)
+
+Purpose: define the two tables. `orders` is one row per Wix order. `order_items` is one row per product, and `options` holds that product's choices as JSON.
+
+Result: the tables were created in the Supabase SQL Editor. The connection uses the session-pooler URI. The username is `postgres.<project-ref>`, and the password is the database password.
+
+***Inserting an order***
+
+[Shared insert into orders and order_items](./store_order.py)
+
+Purpose: write one shaped order and its products. A missing first or last name is stored as `no name`. A missing delivery address is stored as `no address`. If that order number is already stored, the row is left in place. An order with no number, no date, or no product name is skipped.
+
+***One-time load***
+
+[Load every existing Wix order once](./load_wix_orders.py)
+
+Purpose: read every accepted order and insert each one through the shared insert. This run has not been done yet. Orders that arrive after it go through `save_new_order.py`.
+
+***Saving the newest order***
+
+[Save the newest Wix order](./save_new_order.py)
+
+Purpose: take the newest accepted order, with no order number passed in, and insert it. A second run for the same order leaves the stored row in place. A Wix trigger that starts this file is not connected yet.
 
 ### Plan
