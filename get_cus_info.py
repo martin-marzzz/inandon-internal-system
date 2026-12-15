@@ -16,7 +16,6 @@ import json
 
 import requests
 
-from insert_order import state_postcode
 from wix_api import call_tracking_number, get_orders
 
 
@@ -94,6 +93,16 @@ def text(value):
         return None
     cleaned = str(value).strip()
     return cleaned or None
+
+def state_postcode(state_code, postal_code):
+    """Short state plus postal code, such as CA92145. Spaces in the postal code are removed."""
+    state = text(state_code)
+    postal = text(postal_code)
+    if postal:
+        postal = postal.replace(" ", "")
+    if not state or not postal:
+        return None
+    return f"{state}{postal}"
 
 def extract_customer(order):
     """Name and phone from the delivery contact, then billing. Email from the buyer."""
