@@ -1,15 +1,6 @@
-"""
-Turn one Wix order into the rows stored in orders and order_items.
+"""Turn one Wix order into the record stored in orders and order_items.
 
-get_newest_order() is the function to run when Wix reports a new order.
-It loads the newest accepted order and returns one dict.
-
-Missing values are None, never "".
-order_date is a full UTC timestamp, for a timestamptz column.
-state_postcode is the short state plus the postal code, such as CA92145.
-line_items is one entry per product. options is a JSON object.
-est_delivery_date, act_delivery_date, est_delivery_days, act_delivery_days,
-ship_from, and sn_num stay None. Those are filled after the order is reviewed.
+Missing values are None. Delivery dates, ship_from, and sn_num stay empty.
 """
 
 import json
@@ -20,13 +11,12 @@ from wix_api import call_tracking_number, get_orders
 
 
 def call_new_order():
-    """
-    Return the raw newest accepted Wix order.
+    """Return the raw newest accepted Wix order.
 
-    Search Orders sorts by createdDate descending and skips pending and
-    rejected orders. The first page is checked again in Python so the
-    returned order is the newest createdDate on that page.
-    Setting the limit as 5, which get more data in hands for secure the newest order.
+    Reads 5 orders and keeps the latest createdDate.
+
+    Used by:
+    get_newest_order()
     """
     payload = {
         "search": {
@@ -49,7 +39,11 @@ def call_new_order():
 
 
 def call_order_by_number(order_num):
-    """Return the raw Wix order for an order number, used when testing."""
+    """Return the raw Wix order for one order number.
+
+    Used by:
+    get_order_by_number()
+    """
     payload = {
         "search": {
             "filter": {
@@ -66,21 +60,41 @@ def call_order_by_number(order_num):
 
 
 def get_newest_order():
-    """One database-ready record for the newest accepted order."""
+    """Return one database-ready record for the newest accepted order.
+
+    Used by:
+    load_wix_orders.load_wix_orders()
+    main()
+    """
     return build_order_record(call_new_order())
 
 
 def get_order_by_number(order_num):
-    """One database-ready record for a specific order number."""
+    """Return one database-ready record for an order number.
+
+    Used by:
+    get_by_order_num.py
+    """
     return build_order_record(call_order_by_number(order_num))
 
 def shipping_destination(order):
+    """Return the shipping destination dict, or an empty dict when it is missing.
+
+    Used by:
+    extract_customer()
+    extract_address()
+    """
     info = order.get("shippingInfo") or {}
     logistics = info.get("logistics") or {}
     destination = logistics.get("shippingDestination") or {}
     return destination if isinstance(destination, dict) else {}
 
 def first_contact(*contacts):
+    """Return the first contact that has a first or last name.
+
+    Used by:
+    extract_customer()
+    """
     for contact in contacts:
         if isinstance(contact, dict) and (
             contact.get("firstName") or contact.get("lastName")
@@ -89,13 +103,28 @@ def first_contact(*contacts):
     return {}
 
 def text(value):
+    """Return stripped text, or None when the value is missing or blank.
+
+    Used by:
+    state_postcode()
+    extract_customer()
+    has_address()
+    extract_address()
+    extract_line_items()
+    extract_shipments()
+    build_order_record()
+    """
     if value is None:
         return None
     cleaned = str(value).strip()
     return cleaned or None
 
 def state_postcode(state_code, postal_code):
-    """Short state plus postal code, such as CA92145. Spaces in the postal code are removed."""
+    """Return the state code plus postal code, such as CA92145.
+
+    Used by:
+    build_order_record()
+    """
     state = text(state_code)
     postal = text(postal_code)
     if postal:
@@ -105,7 +134,13 @@ def state_postcode(state_code, postal_code):
     return f"{state}{postal}"
 
 def extract_customer(order):
-    """Name and phone from the delivery contact, then billing. Email from the buyer."""
+    """Return the name, email, and phone.
+
+    Name and phone come from the delivery contact, then billing. Email comes from the buyer.
+
+    Used by:
+    build_order_record()
+    """
     destination = shipping_destination(order)
     recipient = order.get("recipientInfo") or {}
     billing = (order.get("billingInfo") or {}).get("contactDetails") or {}
@@ -124,6 +159,11 @@ def extract_customer(order):
     }
 
 def has_address(address):
+    """Return True when the address has a street, city, postal code, or state.
+
+    Used by:
+    extract_address()
+    """
     if not isinstance(address, dict):
         return False
     return any(
@@ -132,11 +172,13 @@ def has_address(address):
     )
 
 def extract_address(order):
-    """
-    Delivery address as separate columns plus one formatted line.
+    """Return the delivery line, state code, and postal code.
 
     A shipped order stores the address on shippingInfo.
     Some orders only have recipientInfo, so that address is the fallback.
+
+    Used by:
+    build_order_record()
     """
     destination = shipping_destination(order)
     shipping_address = destination.get("address") or {}
@@ -145,38 +187,28 @@ def extract_address(order):
 
     state_raw = text(address.get("subdivision"))
     state_code = state_raw.split("-", 1)[1] if state_raw and "-" in state_raw else state_raw
+    postal_code = text(address.get("postalCode"))
+    locality = " ".join(part for part in (state_code, postal_code) if part)
+    formatted = [
+        text(address.get("addressLine")),
+        text(address.get("addressLine2")),
+        text(address.get("city")),
+        locality or None,
+        text(address.get("countryFullname")),
+    ]
 
-    """Get the data from Wix"""
-    parts = {
-        "address_line": text(address.get("addressLine")),
-        "address_line_2": text(address.get("addressLine2")),
-        "city": text(address.get("city")),
+    return {
         "state_code": state_code,
-        "state_name": text(address.get("subdivisionFullname")),
-        "postal_code": text(address.get("postalCode")),
-        "country_code": text(address.get("country")),
-        "country_name": text(address.get("countryFullname")),
+        "postal_code": postal_code,
+        "delivery_address": ", ".join(part for part in formatted if part) or None,
     }
 
-    """Format the address to avoid some cases would have [space]"""
-    locality = " ".join(
-        part for part in (parts["state_code"], parts["postal_code"]) if part
-    )
-
-    """Format the address"""
-    formatted = [
-        parts["address_line"],
-        parts["address_line_2"],
-        parts["city"],
-        locality or None,
-        parts["country_name"],
-    ]
-    parts["delivery_address"] = ", ".join(part for part in formatted if part) or None
-
-    return parts
-
 def extract_line_items(order):
-    """One dict per product. Options such as Storage stay in an object."""
+    """Return one dict per product. Options such as Storage stay in an object.
+
+    Used by:
+    build_order_record()
+    """
     items = []
 
     for item in order.get("lineItems") or []:
@@ -197,11 +229,12 @@ def extract_line_items(order):
     return items
 
 def extract_shipments(order_guid):
-    """
-    Tracking rows for this order.
+    """Return the tracking number and shipping provider for one order.
 
-    A brand-new order has none. A failed fulfillment call also returns an
-    empty list so the order record can still be stored.
+    A brand-new order has none. A failed fulfillment call also returns an empty list.
+
+    Used by:
+    build_order_record()
     """
     if not order_guid:
         return []
@@ -219,14 +252,18 @@ def extract_shipments(order_guid):
         shipments.append({
             "tracking_number": text(tracking.get("trackingNumber")),
             "shipping_provider": text(tracking.get("shippingProvider")),
-            "tracking_link": text(tracking.get("trackingLink")),
-            "status": text(fulfillment.get("status")),
         })
 
     return shipments
 
 def build_order_record(order):
-    """Map a raw Wix order onto the orders table, plus its product rows."""
+    """Map one raw Wix order onto the orders columns, plus its product rows.
+
+    Used by:
+    get_newest_order()
+    get_order_by_number()
+    load_wix_orders.py
+    """
     customer = extract_customer(order)
     address = extract_address(order)
     shipments = extract_shipments(order.get("id"))
@@ -253,6 +290,7 @@ def build_order_record(order):
     }
 
 def main():
+    """Print the newest order as JSON."""
     print(json.dumps(get_newest_order(), indent=2, ensure_ascii=False))
 
 
