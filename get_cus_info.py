@@ -64,6 +64,7 @@ def get_newest_order():
 
     Used by:
     load_wix_orders.load_wix_orders()
+    save_new_order.save_new_order()
     main()
     """
     return build_order_record(call_new_order())
