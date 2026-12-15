@@ -218,3 +218,17 @@ Purpose: read every accepted order and insert each one through the shared insert
 Purpose: take the newest accepted order, with no order number passed in, and insert it. A second run for the same order leaves the stored row in place. A Wix trigger that starts this file is not connected yet.
 
 ### Plan
+
+The work so far is three steps. Each one finishes before the next starts.
+
+**01. Test the Wix API connection**
+
+Confirm the API key can read the store. [wix_api.py](./wix_api.py) searches orders and reads tracking. A full read returned 23 pages and 2284 orders, from order 12284 down to 10001. [get_cus_info.py](./get_cus_info.py) turns one raw order into names, address, `state_postcode`, and one product row per item, including options from `descriptionLines`. [get_by_order_num.py](./get_by_order_num.py) fetches one order by its number.
+
+**02. Build the database**
+
+Define where those orders are stored. [create_inandon_table.sql](./create_inandon_table.sql) creates `orders` (one row per Wix order) and `order_items` (one row per product, with options as JSON). The tables were created in the Supabase SQL Editor. The terminal connects with the session-pooler URI. The username is `postgres.<project-ref>`, and the password is the database password.
+
+**03. Initialize the database**
+
+Write Wix orders into the tables. [store_order.py](./store_order.py) inserts one order and its products. A missing first or last name is stored as `no name`, and a missing delivery address as `no address`. An order number already stored is left in place. One real Wix order was inserted and read back. [load_wix_orders.py](./load_wix_orders.py) is the one-time load of every existing order. That run has not been done yet. [save_new_order.py](./save_new_order.py) is the later run: it takes the newest accepted order and inserts that one.
