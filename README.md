@@ -225,7 +225,7 @@ Purpose: take the newest accepted order, with no order number passed in, and ins
 A Wix automation uses the action Send HTTP request. The body is JSON, and `order_id` is the Wix order UUID, the long id on that order.
 
 ```json
-{"order_id":"35ff008b-b5ae-4ffb-ad1a-ff55eaa830b6"}
+{"order_id":"<order-uuid>"}
 ```
 
 That request is received by the Edge Function `wix-order`. The UUID is the lookup key. The function then asks Wix for the full order with Get Order, `GET https://www.wixapis.com/ecom/v1/orders/{uuid}`. The headers are the InAndOn API key and the site id, the same pair the Python scripts use. A second call reads fulfillments for that UUID and keeps the tracking number and shipping provider when Wix has them. VIP subscriptions and labels made in Shipbae often have no tracking, and the order is still saved.
@@ -243,13 +243,13 @@ flowchart LR
   Edge -->|insert or update| Db
 ```
 
-The function then writes the database. `orders.order_id` stores the Wix order number, such as `12290`. The row also stores the date, both names, email, phone, delivery address, billing address, `state_postcode`, shipping provider, and tracking number. Each product becomes one `order_items` row, and `descriptionLines` become the options object. A missing first or last name is stored as `no name`. A missing delivery address is stored as `no address`.
+The function then writes the database. `orders.order_id` stores the Wix order number. The row also stores the date, both names, email, phone, delivery address, billing address, `state_postcode`, shipping provider, and tracking number. Each product becomes one `order_items` row, and `descriptionLines` become the options object. A missing first or last name is stored as `no name`. A missing delivery address is stored as `no address`.
 
 A later request for the same order number updates those Wix fields and replaces the product rows. Comments, ship-from, the serial number, and the delivery dates already stored on the row stay as they are.
 
 `WIX_API_KEY` and `SITE_ID` are Supabase secrets. The database write uses the service role, which needs access to both tables. That access is granted in [create_inandon_table.sql](./create_inandon_table.sql).
 
-Result: a dashboard test with UUID `35ff008b-b5ae-4ffb-ad1a-ff55eaa830b6` loaded order 12290 from Wix. Wix's own Test button sends a sample UUID that is not an order in the store, so that call cannot load one. A real order UUID is the one that continues into the database update.
+Result: a dashboard test with a real order UUID loaded that order from Wix. Wix's own Test button sends a sample UUID that is not an order in the store, so that call cannot load one. A real order UUID is the one that continues into the database update.
 
 [Read-only Wix check](./supabase/functions/wix-connection/index.ts)
 
