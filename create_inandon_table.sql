@@ -31,3 +31,8 @@ CREATE TABLE order_items (
     product_name TEXT NOT NULL,
     options JSONB NOT NULL DEFAULT '{}'::jsonb
 );
+
+-- The Edge Function uses the service role through the Data API.
+-- The table owner can write without these grants. The API role cannot.
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE orders, order_items TO service_role;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO service_role;
