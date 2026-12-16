@@ -136,8 +136,8 @@ The main source of information is the Wix portal. An API key can read sales and 
 - Keep product options, such as storage and accessories, from `descriptionLines`
 - Look up one order by its order number
 - Read tracking for one order
+- A Wix automation sends the order UUID to Supabase with Send HTTP request
 - Writing back to the store is still open
-- A Wix trigger that starts the new-order script is still open
 
 2. **Database: Supabase**
 - Connect from the terminal with the session-pooler URI
@@ -147,6 +147,7 @@ The main source of information is the Wix portal. An API key can read sales and 
 - Store a missing first name, last name, or delivery address as `no name` or `no address`
 - Load every existing Wix order once. This run has not been done yet
 - Save the newest order when a new order is reported
+- Update an order when the Edge Function receives its UUID
 
 3. **Dashboard interface design**
 - Use React to build the dashboard
@@ -209,13 +210,50 @@ Purpose: write one shaped order and its products. A missing first or last name i
 
 [Load every existing Wix order once](./load_wix_orders.py)
 
-Purpose: read every accepted order and insert each one through the shared insert. This run has not been done yet. Orders that arrive after it go through `save_new_order.py`.
+Purpose: read every accepted order and insert each one through the shared insert. This run has not been done yet. Orders that arrive after it go through the Edge Function `wix-order`.
 
 ***Saving the newest order***
 
 [Save the newest Wix order](./save_new_order.py)
 
-Purpose: take the newest accepted order, with no order number passed in, and insert it. A second run for the same order leaves the stored row in place. A Wix trigger that starts this file is not connected yet.
+Purpose: take the newest accepted order, with no order number passed in, and insert it. A second run for the same order leaves the stored row in place. This file is a manual run on a machine that has the keys. New orders from the store go through the Edge Function below.
+
+***Wix and Supabase connectivity***
+
+[Save one Wix order from its UUID](./supabase/functions/wix-order/index.ts)
+
+A Wix automation uses the action Send HTTP request. The body is JSON, and `order_id` is the Wix order UUID, the long id on that order.
+
+```json
+{"order_id":"35ff008b-b5ae-4ffb-ad1a-ff55eaa830b6"}
+```
+
+That request is received by the Edge Function `wix-order`. The UUID is the lookup key. The function then asks Wix for the full order with Get Order, `GET https://www.wixapis.com/ecom/v1/orders/{uuid}`. The headers are the InAndOn API key and the site id, the same pair the Python scripts use. A second call reads fulfillments for that UUID and keeps the tracking number and shipping provider when Wix has them. VIP subscriptions and labels made in Shipbae often have no tracking, and the order is still saved.
+
+```mermaid
+flowchart LR
+  Wix[/Wix: Send HTTP request\]
+  Edge[Supabase Edge Function wix-order]
+  Api[/Wix: Get Order by UUID\]
+  Db[(orders and order_items)]
+
+  Wix -->|order UUID| Edge
+  Edge -->|ask for the order| Api
+  Api -->|order details| Edge
+  Edge -->|insert or update| Db
+```
+
+The function then writes the database. `orders.order_id` stores the Wix order number, such as `12290`. The row also stores the date, both names, email, phone, delivery address, billing address, `state_postcode`, shipping provider, and tracking number. Each product becomes one `order_items` row, and `descriptionLines` become the options object. A missing first or last name is stored as `no name`. A missing delivery address is stored as `no address`.
+
+A later request for the same order number updates those Wix fields and replaces the product rows. Comments, ship-from, the serial number, and the delivery dates already stored on the row stay as they are.
+
+`WIX_API_KEY` and `SITE_ID` are Supabase secrets. The database write uses the service role, which needs access to both tables. That access is granted in [create_inandon_table.sql](./create_inandon_table.sql).
+
+Result: a dashboard test with UUID `35ff008b-b5ae-4ffb-ad1a-ff55eaa830b6` loaded order 12290 from Wix. Wix's own Test button sends a sample UUID that is not an order in the store, so that call cannot load one. A real order UUID is the one that continues into the database update.
+
+[Read-only Wix check](./supabase/functions/wix-connection/index.ts)
+
+Purpose: confirm the same key and site id from Supabase by reading the newest orders. This check only reads. It leaves the database unchanged.
 
 ### Plan
 
