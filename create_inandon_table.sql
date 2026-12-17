@@ -19,6 +19,8 @@ CREATE TABLE orders (
     tracking_number TEXT,
     sn_num TEXT,
     comments TEXT,
+    -- false while the order is in progress. true when the order is finished.
+    done BOOLEAN NOT NULL DEFAULT false,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 

@@ -4,178 +4,41 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>InAndOn Internal System</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --ink: #1c1917;
-      --muted: #57534e;
-      --line: #e7e5e4;
-      --paper: #fafaf9;
-      --card: #ffffff;
-      --accent: #1d4ed8;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: "Segoe UI", sans-serif;
-      color: var(--ink);
-      background: var(--paper);
-    }
-
-    header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 20px 28px;
-      background: #1c1917;
-      color: #fafaf9;
-    }
-
-    header p {
-      margin: 0;
-      font-size: 13px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    header h1 {
-      margin: 4px 0 0;
-      font-size: 22px;
-      font-weight: 600;
-    }
-
-    main {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 28px;
-    }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    .panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 18px 20px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .panel-head h2 {
-      margin: 0;
-      font-size: 18px;
-    }
-
-    .panel-head p {
-      margin: 4px 0 0;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    input[type="search"] {
-      width: 240px;
-      padding: 8px 10px;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      font: inherit;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    th, td {
-      padding: 12px 16px;
-      text-align: left;
-      border-bottom: 1px solid var(--line);
-      font-size: 14px;
-    }
-
-    th {
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 12px;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-    }
-
-    tr:last-child td { border-bottom: 0; }
-
-    .empty td {
-      color: var(--muted);
-      text-align: center;
-      padding: 36px 16px;
-    }
-
-    @media (max-width: 720px) {
-      header, main { padding: 16px; }
-      .panel-head { align-items: stretch; flex-direction: column; }
-      input[type="search"] { width: 100%; }
-      table { display: block; overflow-x: auto; }
-    }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
+    <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Navigation" aria-expanded="false" aria-controls="side-nav">
+      <span class="nav-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
     <div>
       <p>InAndOn</p>
       <h1>Internal system</h1>
     </div>
   </header>
+  <div id="nav-backdrop" class="backdrop" hidden></div>
+  <nav id="side-nav" class="side-nav" aria-label="Orders">
+    <p>Orders</p>
+    <button type="button" data-section="progress" aria-current="page">In progress</button>
+    <button type="button" data-section="archive">Archive</button>
+  </nav>
   <main>
-    <section class="panel" aria-labelledby="orders-heading">
+    <section class="panel" aria-labelledby="section-heading">
       <div class="panel-head">
-        <div>
-          <h2 id="orders-heading">Orders</h2>
-          <p>Wix orders saved in Supabase will be listed here.</p>
-        </div>
+        <h2 id="section-heading">Orders in progress</h2>
         <input id="order-search" type="search" placeholder="Search order number" aria-label="Search order number">
       </div>
-      <table>
+      <div id="progress-view">
+        <div id="order-cards" class="cards"></div>
+      </div>
+      <table id="archive-view" hidden>
         <thead>
-          <tr>
-            <th>Order</th>
-            <th>Date</th>
-            <th>Customer</th>
-            <th>Ship from</th>
-            <th>Tracking</th>
-            <th>Comments</th>
-          </tr>
+          <tr id="section-columns"></tr>
         </thead>
-        <tbody id="order-rows">
-          <tr class="empty">
-            <td colspan="6">No orders loaded yet.</td>
-          </tr>
-        </tbody>
+        <tbody id="order-rows"></tbody>
       </table>
     </section>
   </main>
-  <script>
-    const search = document.querySelector("#order-search");
-    const rows = document.querySelector("#order-rows");
-
-    search.addEventListener("input", () => {
-      const query = search.value.trim();
-      rows.innerHTML = "";
-      const row = document.createElement("tr");
-      row.className = "empty";
-      const cell = document.createElement("td");
-      cell.colSpan = 6;
-      cell.textContent = query
-        ? "No orders loaded yet. Nothing matches " + query + "."
-        : "No orders loaded yet.";
-      row.appendChild(cell);
-      rows.appendChild(row);
-    });
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
