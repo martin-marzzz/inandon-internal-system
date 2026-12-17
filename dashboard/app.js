@@ -1,6 +1,3 @@
-const TEST_PASSWORD = "4321123";
-const OPEN_KEY = "inandon-dashboard-open";
-
 const sections = {
   progress: {
     title: "Orders in progress",
@@ -248,6 +245,11 @@ async function showOrders() {
     body = null;
   }
 
+  if (response.status === 401) {
+    showSignInForm();
+    return;
+  }
+
   if (!response.ok || !Array.isArray(body)) {
     loadError = body && body.message
       ? body.message
@@ -287,24 +289,41 @@ search.addEventListener("input", renderCurrent);
 signInForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   signInError.textContent = "";
-  if (document.querySelector("#password").value !== TEST_PASSWORD) {
-    signInError.textContent = "Wrong password.";
+  let response;
+  try {
+    response = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        password: document.querySelector("#password").value,
+      }),
+    });
+  } catch {
+    signInError.textContent = "Sign in could not be reached.";
     return;
   }
-  sessionStorage.setItem(OPEN_KEY, "1");
+  if (!response.ok) {
+    let message = "Wrong password.";
+    try {
+      const body = await response.json();
+      if (body.message) {
+        message = body.message;
+      }
+    } catch {
+      message = "Wrong password.";
+    }
+    signInError.textContent = message;
+    return;
+  }
+  document.querySelector("#password").value = "";
   await showOrders();
 });
 
-signOutButton.addEventListener("click", () => {
-  sessionStorage.removeItem(OPEN_KEY);
+signOutButton.addEventListener("click", async () => {
+  await fetch("/api/logout", { method: "POST" });
   showSignInForm();
 });
 
 showSection("progress");
 setNavOpen(false);
-
-if (sessionStorage.getItem(OPEN_KEY) === "1") {
-  showOrders();
-} else {
-  showSignInForm();
-}
+showOrders();

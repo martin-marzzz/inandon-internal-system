@@ -1,10 +1,16 @@
 // Reads orders for the dashboard.
-// Secrets, set in Cloudflare and not in the repo: SUPABASE_URL, SUPABASE_ANON_KEY.
-// SUPABASE_ANON_KEY is the public key. Do not store the secret key here.
+// Secrets, set in Cloudflare and not in the repo: supabaseUrl, supabaseKey, dashboardPassword.
+// supabaseKey is the public key. Do not store the secret key here.
+
+import { clean, isSignedIn } from "../_auth.js";
 
 export async function onRequestGet(context) {
-  const url = clean(context.env.SUPABASE_URL);
-  const key = clean(context.env.SUPABASE_ANON_KEY);
+  if (!(await isSignedIn(context.request, context.env))) {
+    return json({ message: "Sign in required." }, 401);
+  }
+
+  const url = clean(context.env.supabaseUrl);
+  const key = clean(context.env.supabaseKey);
   if (!url || !key) {
     return json({ message: "Supabase URL or public key is not set in Cloudflare." }, 500);
   }
@@ -39,11 +45,6 @@ export async function onRequestGet(context) {
     status: response.status,
     headers: { "Content-Type": "application/json" },
   });
-}
-
-function clean(value) {
-  const trimmed = typeof value === "string" ? value.trim() : "";
-  return trimmed || null;
 }
 
 function json(body, status) {
