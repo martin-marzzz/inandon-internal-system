@@ -15,6 +15,7 @@
       <p>InAndOn</p>
       <h1>Internal system</h1>
     </div>
+    <button id="sign-out" class="sign-out" type="button" hidden>Sign out</button>
   </header>
   <div id="nav-backdrop" class="backdrop" hidden></div>
   <nav id="side-nav" class="side-nav" aria-label="Orders">
@@ -23,7 +24,17 @@
     <button type="button" data-section="archive">Archive</button>
   </nav>
   <main>
-    <section class="panel" aria-labelledby="section-heading">
+    <section id="sign-in" class="panel sign-in" hidden>
+      <h2>Sign in</h2>
+      <form id="sign-in-form">
+        <label>Password
+          <input id="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button type="submit">Sign in</button>
+        <p id="sign-in-error" class="form-error"></p>
+      </form>
+    </section>
+    <section id="orders-panel" class="panel" aria-labelledby="section-heading" hidden>
       <div class="panel-head">
         <h2 id="section-heading">Orders in progress</h2>
         <input id="order-search" type="search" placeholder="Search order number" aria-label="Search order number">

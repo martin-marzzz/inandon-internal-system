@@ -38,3 +38,20 @@ CREATE TABLE order_items (
 -- The table owner can write without these grants. The API role cannot.
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE orders, order_items TO service_role;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO service_role;
+
+-- The dashboard reads with the public key during testing.
+-- The service role and the table owner are not limited by these policies.
+ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE order_items ENABLE ROW LEVEL SECURITY;
+
+GRANT SELECT ON TABLE orders, order_items TO anon;
+
+CREATE POLICY orders_select_anon
+    ON orders FOR SELECT
+    TO anon
+    USING (true);
+
+CREATE POLICY order_items_select_anon
+    ON order_items FOR SELECT
+    TO anon
+    USING (true);

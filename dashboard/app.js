@@ -1,3 +1,6 @@
+const TEST_PASSWORD = "4321123";
+const OPEN_KEY = "inandon-dashboard-open";
+
 const sections = {
   progress: {
     title: "Orders in progress",
@@ -23,42 +26,15 @@ const archiveView = document.querySelector("#archive-view");
 const cards = document.querySelector("#order-cards");
 const columnRow = document.querySelector("#section-columns");
 const rows = document.querySelector("#order-rows");
-const progressOrders = [
-  {
-    order: "90001",
-    date: "Dec 16, 2026",
-    customer: "Casey Sample",
-    shipFrom: "CA",
-    address: "100 Sample Street, Sample City",
-    product: "Sample machine",
-    tracking: "",
-    estimate: "",
-    comments: "",
-  },
-  {
-    order: "90002",
-    date: "Dec 15, 2026",
-    customer: "Riley Sample",
-    shipFrom: "GA",
-    address: "200 Sample Avenue, Sample City",
-    product: "Sample machine",
-    tracking: "TRK-90002",
-    estimate: "",
-    comments: "Label created",
-  },
-  {
-    order: "90003",
-    date: "Dec 14, 2026",
-    customer: "Avery Sample",
-    shipFrom: "CN",
-    address: "300 Sample Road, Sample City",
-    product: "Sample subscription",
-    tracking: "TRK-90003",
-    estimate: "Dec 22, 2026",
-    comments: "Waiting for delivery",
-  },
-];
+const signIn = document.querySelector("#sign-in");
+const signInForm = document.querySelector("#sign-in-form");
+const signInError = document.querySelector("#sign-in-error");
+const signOutButton = document.querySelector("#sign-out");
+const ordersPanel = document.querySelector("#orders-panel");
+
 let current = "progress";
+let loaded = [];
+let loadError = "";
 
 function setNavOpen(open) {
   document.body.classList.toggle("nav-open", open);
@@ -116,16 +92,63 @@ function detailLine(list, label, value) {
   list.appendChild(data);
 }
 
-function renderProgress() {
+function formatDate(value) {
+  if (!value) {
+    return "";
+  }
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
+  const date = dateOnly
+    ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
+    : new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return String(value);
+  }
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function mapOrder(row) {
+  const products = Array.isArray(row.order_items) ? row.order_items : [];
+  return {
+    order: row.order_id || "",
+    date: formatDate(row.order_date),
+    customer: [row.customer_first_name, row.customer_last_name].filter(Boolean).join(" "),
+    shipFrom: row.ship_from || "",
+    address: row.delivery_address || "",
+    product: products.map((item) => item.product_name).filter(Boolean).join(", "),
+    tracking: row.tracking_number || "",
+    estimate: formatDate(row.est_delivery_date),
+    comments: row.comments || "",
+    done: Boolean(row.done),
+  };
+}
+
+function visibleOrders() {
   const query = search.value.trim().toLowerCase();
-  const matches = progressOrders.filter((order) => order.order.toLowerCase().includes(query));
+  return loaded.filter((order) => {
+    const inSection = current === "archive" ? order.done : !order.done;
+    return inSection && (!query || order.order.toLowerCase().includes(query));
+  });
+}
+
+function emptyMessage(section) {
+  const query = search.value.trim();
+  if (loadError) {
+    return loadError;
+  }
+  return query ? section.empty + " Nothing matches " + query + "." : section.empty;
+}
+
+function renderProgress() {
+  const matches = visibleOrders();
   cards.replaceChildren();
   if (!matches.length) {
     const note = document.createElement("p");
     note.className = "empty-note";
-    note.textContent = query
-      ? "No orders in progress match " + search.value.trim() + "."
-      : "No orders in progress.";
+    note.textContent = emptyMessage(sections.progress);
     cards.appendChild(note);
     return;
   }
@@ -150,17 +173,34 @@ function renderProgress() {
 
 function renderArchive() {
   const section = sections.archive;
-  const query = search.value.trim();
+  const matches = visibleOrders();
   rows.replaceChildren();
-  const row = document.createElement("tr");
-  row.className = "empty";
-  const cell = document.createElement("td");
-  cell.colSpan = section.columns.length;
-  cell.textContent = query
-    ? section.empty + " Nothing matches " + query + "."
-    : section.empty;
-  row.appendChild(cell);
-  rows.appendChild(row);
+  if (!matches.length) {
+    const row = document.createElement("tr");
+    row.className = "empty";
+    const cell = document.createElement("td");
+    cell.colSpan = section.columns.length;
+    cell.textContent = emptyMessage(section);
+    row.appendChild(cell);
+    rows.appendChild(row);
+    return;
+  }
+  for (const order of matches) {
+    const row = document.createElement("tr");
+    for (const value of [
+      order.order,
+      order.date,
+      order.customer,
+      order.shipFrom,
+      order.tracking,
+      order.comments,
+    ]) {
+      const cell = document.createElement("td");
+      cell.textContent = value || "None";
+      row.appendChild(cell);
+    }
+    rows.appendChild(row);
+  }
 }
 
 function renderCurrent() {
@@ -169,6 +209,54 @@ function renderCurrent() {
   } else {
     renderArchive();
   }
+}
+
+function showSignInForm() {
+  signIn.hidden = false;
+  ordersPanel.hidden = true;
+  signOutButton.hidden = true;
+  loaded = [];
+  loadError = "";
+}
+
+async function showOrders() {
+  signIn.hidden = true;
+  ordersPanel.hidden = false;
+  signOutButton.hidden = false;
+  loadError = "";
+  loaded = [];
+  renderCurrent();
+  const loading = document.createElement("p");
+  loading.className = "empty-note";
+  loading.textContent = "Loading orders...";
+  cards.replaceChildren(loading);
+
+  let response;
+  try {
+    response = await fetch("/api/orders");
+  } catch {
+    loadError = "The order service is not reachable.";
+    loaded = [];
+    renderCurrent();
+    return;
+  }
+
+  let body = null;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+
+  if (!response.ok || !Array.isArray(body)) {
+    loadError = body && body.message
+      ? body.message
+      : "Orders could not be loaded.";
+    loaded = [];
+  } else {
+    loaded = body.map(mapOrder);
+  }
+  renderCurrent();
 }
 
 toggle.addEventListener("click", () => {
@@ -195,5 +283,28 @@ document.addEventListener("keydown", (event) => {
 });
 
 search.addEventListener("input", renderCurrent);
+
+signInForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  signInError.textContent = "";
+  if (document.querySelector("#password").value !== TEST_PASSWORD) {
+    signInError.textContent = "Wrong password.";
+    return;
+  }
+  sessionStorage.setItem(OPEN_KEY, "1");
+  await showOrders();
+});
+
+signOutButton.addEventListener("click", () => {
+  sessionStorage.removeItem(OPEN_KEY);
+  showSignInForm();
+});
+
 showSection("progress");
 setNavOpen(false);
+
+if (sessionStorage.getItem(OPEN_KEY) === "1") {
+  showOrders();
+} else {
+  showSignInForm();
+}
